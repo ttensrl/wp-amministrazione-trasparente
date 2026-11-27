@@ -29,7 +29,7 @@ Il plugin non dipende dal tema; un tema (o child theme) lo adatta con questi pun
 | Cosa | Come |
 |---|---|
 | Nome del CPT dei bandi (default `bandi`) | `add_filter( 'at_bandi_post_type', fn() => 'bando' );` |
-| Breadcrumb e menu laterale del plugin | `add_filter( 'at_bandi_layout', fn( $l ) => array_merge( $l, array( 'breadcrumb' => false, 'sidebar' => false ) ) );` |
+| Breadcrumb, menu laterale e titolo H1 del plugin | `add_filter( 'at_bandi_layout', fn( $l ) => array_merge( $l, array( 'breadcrumb' => false, 'sidebar' => false, 'title' => false ) ) );` |
 | CSS del plugin | `add_filter( 'at_bandi_enqueue_css', '__return_false' );` |
 | Markup | copiare `templates/*.php` in `<tema>/amministrazione-trasparente/` (vale anche per i child theme) |
 | Albero, testi, opzioni elenco | filtri `at_bandi_sezioni`, `at_bandi_testi`, `at_bandi_render_args` |

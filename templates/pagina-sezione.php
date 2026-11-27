@@ -32,7 +32,9 @@ defined( 'ABSPATH' ) || exit;
 			<?php if ( $eyebrow ) : ?>
 				<p class="at-pagina__eyebrow"><?php echo esc_html( $eyebrow ); ?></p>
 			<?php endif; ?>
-			<h1 class="at-pagina__titolo"><?php echo esc_html( $title ); ?></h1>
+			<?php if ( $title ) : ?>
+				<h1 class="at-pagina__titolo"><?php echo esc_html( $title ); ?></h1>
+			<?php endif; ?>
 
 			<?php if ( $meta ) : ?>
 				<dl class="at-meta">

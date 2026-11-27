@@ -182,7 +182,7 @@ class Layout {
 	 * Un tema che ha gia' breadcrumb e menu laterale li disattiva:
 	 * add_filter( 'at_bandi_layout', fn( $l ) => array_merge( $l, array( 'breadcrumb' => false, 'sidebar' => false ) ) );
 	 *
-	 * @return array{breadcrumb:bool,sidebar:bool}
+	 * @return array{breadcrumb:bool,sidebar:bool,title:bool}
 	 */
 	public static function layout() {
 		$l = (array) apply_filters(
@@ -190,11 +190,13 @@ class Layout {
 			array(
 				'breadcrumb' => true,
 				'sidebar'    => true,
+				'title'      => true,
 			)
 		);
 		return array(
 			'breadcrumb' => ! isset( $l['breadcrumb'] ) || (bool) $l['breadcrumb'],
 			'sidebar'    => ! isset( $l['sidebar'] ) || (bool) $l['sidebar'],
+			'title'      => ! isset( $l['title'] ) || (bool) $l['title'],
 		);
 	}
 
@@ -269,7 +271,7 @@ class Layout {
 				'breadcrumbs' => $layout['breadcrumb'] ? self::breadcrumbs( $id ) : array(),
 				'sidebar'     => $root && $layout['sidebar'] ? self::sidebar( $root, $key ) : '',
 				'eyebrow'     => implode( ' · ', $eyebrow ),
-				'title'       => get_the_title( $id ),
+				'title'       => $layout['title'] ? get_the_title( $id ) : '',
 				'meta'        => $meta,
 				'lead'        => isset( $s['contenuto'] ) ? $s['contenuto'] : '',
 				'nota'        => isset( $s['nota'] ) ? $s['nota'] : '',
