@@ -10,6 +10,7 @@
 defined( 'ABSPATH' ) || exit;
 ?>
 <div class="at-pagina">
+	<?php if ( $breadcrumbs ) : ?>
 	<nav class="at-breadcrumb" aria-label="<?php esc_attr_e( 'Briciole di pane', 'amministrazione-trasparente' ); ?>">
 		<ol>
 			<?php foreach ( $breadcrumbs as $at_b ) : ?>
@@ -17,6 +18,7 @@ defined( 'ABSPATH' ) || exit;
 			<?php endforeach; ?>
 		</ol>
 	</nav>
+	<?php endif; ?>
 
 	<div class="at-pagina__corpo<?php echo $sidebar ? ' has-sidebar' : ''; ?>">
 		<?php if ( $sidebar ) : ?>

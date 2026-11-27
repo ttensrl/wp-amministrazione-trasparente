@@ -177,6 +177,28 @@ class Layout {
 	}
 
 	/**
+	 * Elementi di contorno che il plugin disegna in una pagina di sezione.
+	 *
+	 * Un tema che ha gia' breadcrumb e menu laterale li disattiva:
+	 * add_filter( 'at_bandi_layout', fn( $l ) => array_merge( $l, array( 'breadcrumb' => false, 'sidebar' => false ) ) );
+	 *
+	 * @return array{breadcrumb:bool,sidebar:bool}
+	 */
+	public static function layout() {
+		$l = (array) apply_filters(
+			'at_bandi_layout',
+			array(
+				'breadcrumb' => true,
+				'sidebar'    => true,
+			)
+		);
+		return array(
+			'breadcrumb' => ! isset( $l['breadcrumb'] ) || (bool) $l['breadcrumb'],
+			'sidebar'    => ! isset( $l['sidebar'] ) || (bool) $l['sidebar'],
+		);
+	}
+
+	/**
 	 * Pagina di sezione.
 	 *
 	 * @param int    $id      Pagina.
@@ -185,8 +207,9 @@ class Layout {
 	 * @return string
 	 */
 	public static function section_page( $id, $key, $content ) {
-		$s    = Sections::get( $key );
-		$root = self::root_id( $id );
+		$s      = Sections::get( $key );
+		$root   = self::root_id( $id );
+		$layout = self::layout();
 
 		$eyebrow = array();
 		if ( $root ) {
@@ -243,8 +266,8 @@ class Layout {
 		Templates::load(
 			'pagina-sezione.php',
 			array(
-				'breadcrumbs' => self::breadcrumbs( $id ),
-				'sidebar'     => $root ? self::sidebar( $root, $key ) : '',
+				'breadcrumbs' => $layout['breadcrumb'] ? self::breadcrumbs( $id ) : array(),
+				'sidebar'     => $root && $layout['sidebar'] ? self::sidebar( $root, $key ) : '',
 				'eyebrow'     => implode( ' · ', $eyebrow ),
 				'title'       => get_the_title( $id ),
 				'meta'        => $meta,

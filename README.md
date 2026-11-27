@@ -22,6 +22,21 @@ Requisiti: WordPress 6.0+, PHP 7.4+. Il tipo di contenuto `bandi` deve già esis
 3. **Template** (sovrascrivibili in `<tema>/amministrazione-trasparente/`): `bandi-elenco.php` (filtro, tabella/card mobile, paginazione), `pagina-sezione.php` (breadcrumb, menu laterale, intestazione, nota), `indice.php` (pagina indice a card). Testi fissi in `config/testi.php`; colori con le variabili CSS `--at-*`.
 4. **Pagine di sezione** (create con `wp at bandi pages`): il plugin stesso disegna titolo, riferimento normativo, aggiornamento e menu laterale dalla config. Sulla pagina radice, `wp at bandi tree <id> --position=prima` mostra l'indice a card prima del contenuto esistente.
 
+## Integrazione con il tema
+
+Il plugin non dipende dal tema; un tema (o child theme) lo adatta con questi punti:
+
+| Cosa | Come |
+|---|---|
+| Nome del CPT dei bandi (default `bandi`) | `add_filter( 'at_bandi_post_type', fn() => 'bando' );` |
+| Breadcrumb e menu laterale del plugin | `add_filter( 'at_bandi_layout', fn( $l ) => array_merge( $l, array( 'breadcrumb' => false, 'sidebar' => false ) ) );` |
+| CSS del plugin | `add_filter( 'at_bandi_enqueue_css', '__return_false' );` |
+| Markup | copiare `templates/*.php` in `<tema>/amministrazione-trasparente/` (vale anche per i child theme) |
+| Albero, testi, opzioni elenco | filtri `at_bandi_sezioni`, `at_bandi_testi`, `at_bandi_render_args` |
+| Elenco in un template del tema | `do_action( 'at_bandi_elenco', array( 'sezioni' => array( 'documenti-di-gara' ) ) );` |
+
+I filtri vanno registrati nel tema (`functions.php`) o in un plugin: sono letti a `init` e dopo, quindi il tema e' gia' caricato.
+
 ## WP-CLI (idempotente, solo additivo)
 ```
 wp at bandi seed [--dry-run]                        # crea i termini mancanti

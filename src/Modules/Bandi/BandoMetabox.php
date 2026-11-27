@@ -23,17 +23,21 @@ class BandoMetabox {
 	 * @return void
 	 */
 	public function register() {
-		add_action( 'add_meta_boxes_' . Module::POST_TYPE, array( $this, 'add' ) );
-		add_action( 'save_post_' . Module::POST_TYPE, array( $this, 'save' ) );
+		add_action( 'add_meta_boxes', array( $this, 'add' ) );
+		add_action( 'save_post', array( $this, 'save' ) );
 	}
 
 	/**
 	 * Aggiunge il box.
 	 *
+	 * @param string $post_type Tipo di contenuto.
 	 * @return void
 	 */
-	public function add() {
-		add_meta_box( 'at-bando-dati', __( 'Dati bando (trasparenza)', 'amministrazione-trasparente' ), array( $this, 'render' ), Module::POST_TYPE, 'side', 'default' );
+	public function add( $post_type = '' ) {
+		if ( Module::post_type() !== $post_type ) {
+			return;
+		}
+		add_meta_box( 'at-bando-dati', __( 'Dati bando (trasparenza)', 'amministrazione-trasparente' ), array( $this, 'render' ), Module::post_type(), 'side', 'default' );
 	}
 
 	/**
@@ -68,6 +72,9 @@ class BandoMetabox {
 	 * @return void
 	 */
 	public function save( $post_id ) {
+		if ( ! Module::is_bando( $post_id ) ) {
+			return;
+		}
 		if ( ! isset( $_POST[ self::NONCE_FIELD ] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST[ self::NONCE_FIELD ] ) ), self::NONCE_ACTION ) ) {
 			return;
 		}

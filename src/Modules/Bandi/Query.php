@@ -24,7 +24,7 @@ class Query {
 	 */
 	public static function args( array $a ) {
 		$args = array(
-			'post_type'      => Module::POST_TYPE,
+			'post_type'      => Module::post_type(),
 			'post_status'    => 'publish',
 			'posts_per_page' => max( 1, min( 100, (int) $a['per_page'] ) ),
 			'paged'          => max( 1, (int) $a['paged'] ),

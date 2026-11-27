@@ -17,7 +17,42 @@ defined( 'ABSPATH' ) || exit;
  */
 class Module {
 
+	/** Nome di default del CPT (quello di CPT UI nel sito attuale). */
 	const POST_TYPE = 'bandi';
+
+	/**
+	 * Nome del CPT dei bandi, configurabile dal tema o da un plugin.
+	 *
+	 * Esempio per il tema del restyling: add_filter( 'at_bandi_post_type', fn() => 'bando' );
+	 *
+	 * @return string
+	 */
+	public static function post_type() {
+		$type = sanitize_key( (string) apply_filters( 'at_bandi_post_type', self::POST_TYPE ) );
+		return '' !== $type ? $type : self::POST_TYPE;
+	}
+
+	/**
+	 * Indica se il post e' di tipo bando.
+	 *
+	 * @param int|\WP_Post $post Post.
+	 * @return bool
+	 */
+	public static function is_bando( $post ) {
+		return get_post_type( $post ) === self::post_type();
+	}
+
+	/**
+	 * Svuota la cache degli anni quando si salva un bando.
+	 *
+	 * @param int $post_id ID.
+	 * @return void
+	 */
+	public function on_save_post( $post_id ) {
+		if ( self::is_bando( $post_id ) ) {
+			Query::flush_cache();
+		}
+	}
 
 	/**
 	 * Aggancia gli hook.
@@ -30,7 +65,7 @@ class Module {
 		add_action( 'admin_notices', array( $this, 'maybe_notice_missing_cpt' ) );
 		add_action( 'restrict_manage_posts', array( $this, 'admin_filter' ) );
 
-		add_action( 'save_post_' . self::POST_TYPE, array( Query::class, 'flush_cache' ) );
+		add_action( 'save_post', array( $this, 'on_save_post' ) );
 		add_action( 'deleted_post', array( Query::class, 'flush_cache' ) );
 		add_action( 'trashed_post', array( Query::class, 'flush_cache' ) );
 		add_action( 'set_object_terms', array( Query::class, 'flush_cache' ) );
@@ -51,7 +86,7 @@ class Module {
 	public function register_taxonomy() {
 		register_taxonomy(
 			Sections::TAXONOMY,
-			array( self::POST_TYPE ),
+			array( self::post_type() ),
 			array(
 				'labels'             => array(
 					'name'          => __( 'Sezioni trasparenza', 'amministrazione-trasparente' ),
@@ -92,9 +127,9 @@ class Module {
 			},
 		);
 
-		register_post_meta( self::POST_TYPE, 'at_cig', array_merge( $common, array( 'sanitize_callback' => array( Fields::class, 'sanitize_cig' ) ) ) );
-		register_post_meta( self::POST_TYPE, 'at_cup', array_merge( $common, array( 'sanitize_callback' => array( Fields::class, 'sanitize_cup' ) ) ) );
-		register_post_meta( self::POST_TYPE, 'at_link_bdncp', array_merge( $common, array( 'sanitize_callback' => array( Fields::class, 'sanitize_url' ) ) ) );
+		register_post_meta( self::post_type(), 'at_cig', array_merge( $common, array( 'sanitize_callback' => array( Fields::class, 'sanitize_cig' ) ) ) );
+		register_post_meta( self::post_type(), 'at_cup', array_merge( $common, array( 'sanitize_callback' => array( Fields::class, 'sanitize_cup' ) ) ) );
+		register_post_meta( self::post_type(), 'at_link_bdncp', array_merge( $common, array( 'sanitize_callback' => array( Fields::class, 'sanitize_url' ) ) ) );
 	}
 
 	/**
@@ -103,10 +138,10 @@ class Module {
 	 * @return void
 	 */
 	public function maybe_notice_missing_cpt() {
-		if ( post_type_exists( self::POST_TYPE ) || ! current_user_can( 'manage_options' ) ) {
+		if ( post_type_exists( self::post_type() ) || ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
-		echo '<div class="notice notice-warning"><p>' . esc_html__( 'Amministrazione Trasparente: il tipo di contenuto "bandi" non è registrato. La tassonomia e i meta non avranno effetto finché non esiste.', 'amministrazione-trasparente' ) . '</p></div>';
+		echo '<div class="notice notice-warning"><p>' . esc_html__( 'Amministrazione Trasparente: il tipo di contenuto dei bandi non è registrato. La tassonomia e i meta non avranno effetto finché non esiste.', 'amministrazione-trasparente' ) . '</p></div>';
 	}
 
 	/**
@@ -116,7 +151,7 @@ class Module {
 	 * @return void
 	 */
 	public function admin_filter( $post_type ) {
-		if ( self::POST_TYPE !== $post_type ) {
+		if ( self::post_type() !== $post_type ) {
 			return;
 		}
 		$selected = isset( $_GET[ Sections::TAXONOMY ] ) ? sanitize_title( wp_unslash( $_GET[ Sections::TAXONOMY ] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -140,6 +175,12 @@ class Module {
 	 * @return void
 	 */
 	public function enqueue_assets() {
+		/**
+		 * Permette al tema di usare i propri stili: con false il CSS del plugin non viene caricato.
+		 */
+		if ( ! apply_filters( 'at_bandi_enqueue_css', true ) ) {
+			return;
+		}
 		wp_register_style( 'at-bandi', AT_URL . 'assets/css/bandi.css', array(), AT_VERSION );
 	}
 }
