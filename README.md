@@ -37,6 +37,16 @@ Il plugin non dipende dal tema; un tema (o child theme) lo adatta con questi pun
 
 I filtri vanno registrati nel tema (`functions.php`) o in un plugin: sono letti a `init` e dopo, quindi il tema e' gia' caricato.
 
+## Amministrazione trasparente (struttura ANAC)
+
+Il modulo `trasparenza` crea le pagine delle sotto-sezioni di primo e secondo livello dell'Allegato 1 della delibera ANAC 1310/2016 (aggiornato), definite in `config/sezioni-trasparenza.php` (filtro `at_trasparenza_sezioni`). La sezione "Bandi di gara e contratti" resta gestita dal modulo Bandi: se la pagina esiste viene solo collegata.
+
+- WP-CLI: `wp at trasparenza pages --parent=<ID della pagina "Amministrazione trasparente"> [--status=publish] [--dry-run]`
+- Admin: Strumenti → Amministrazione trasparente → "Crea le pagine mancanti".
+- Idempotente e additivo: le pagine esistenti non vengono modificate né duplicate; chi esiste allo stesso percorso viene collegata (meta `_at_ts_key`).
+- La pagina radice e le sotto-sezioni mostrano, dopo il loro contenuto, l'indice delle sotto-sezioni (template `trasparenza-indice.php`, sovrascrivibile dal tema).
+- Le denominazioni vanno verificate con l'ASL e con il testo vigente dell'Allegato 1 (vedi il commento nel file di configurazione).
+
 ## WP-CLI (idempotente, solo additivo)
 ```
 wp at bandi seed [--dry-run]                        # crea i termini mancanti

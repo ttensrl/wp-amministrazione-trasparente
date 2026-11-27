@@ -8,6 +8,8 @@
 namespace Amministrazione_Trasparente\Core;
 
 use Amministrazione_Trasparente\Modules\Bandi\Module as BandiModule;
+use Amministrazione_Trasparente\Modules\Trasparenza\Cli as TrasparenzaCli;
+use Amministrazione_Trasparente\Modules\Trasparenza\Module as TrasparenzaModule;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -53,7 +55,8 @@ class Plugin {
 		$this->modules = apply_filters(
 			'at_modules',
 			array(
-				'bandi' => new BandiModule(),
+				'bandi'       => new BandiModule(),
+				'trasparenza' => new TrasparenzaModule(),
 			)
 		);
 
@@ -63,6 +66,7 @@ class Plugin {
 
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			\WP_CLI::add_command( 'at bandi', Cli::class );
+			\WP_CLI::add_command( 'at trasparenza', TrasparenzaCli::class );
 		}
 	}
 
