@@ -57,6 +57,9 @@ class Cli {
 	 * [--status=<stato>]
 	 * : Stato delle pagine create. Default: draft.
 	 *
+	 * [--template=<file>]
+	 * : Template di pagina delle pagine create (es. elementor_header_footer, il template usato dalle pagine attuali del sito). Default: quello del tema.
+	 *
 	 * [--dry-run]
 	 * : Mostra cosa verrebbe creato senza scrivere.
 	 *
@@ -73,6 +76,7 @@ class Cli {
 			\WP_CLI::error( 'Stato non valido.' );
 		}
 
+		$template = isset( $assoc_args['template'] ) ? sanitize_text_field( $assoc_args['template'] ) : '';
 		$root_arg = isset( $assoc_args['parent'] ) ? $assoc_args['parent'] : 'amministrazione-trasparente/bandi-di-gara-e-contratti';
 		$root     = is_numeric( $root_arg ) ? get_post( (int) $root_arg ) : get_page_by_path( $root_arg );
 		if ( ! $root || 'page' !== $root->post_type ) {
@@ -108,6 +112,7 @@ class Cli {
 						PageBinding::META_ATTIVO  => $is_group ? 0 : 1,
 						PageBinding::META_SEZIONI => array( $key ),
 						PageBinding::META_GRUPPO  => $is_group ? 1 : 0,
+						'_wp_page_template'       => '' !== $template ? $template : 'default',
 					),
 				),
 				true

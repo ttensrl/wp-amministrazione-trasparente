@@ -24,10 +24,11 @@ Requisiti: WordPress 6.0+, PHP 7.4+. Il tipo di contenuto `bandi` deve già esis
 ## WP-CLI (idempotente, solo additivo)
 ```
 wp at bandi seed [--dry-run]                        # crea i termini mancanti
-wp at bandi pages [--parent=<id|percorso>] [--status=draft] [--dry-run]   # crea le pagine (una per obbligo)
+wp at bandi pages [--parent=<id|percorso>] [--status=draft] [--template=<file>] [--dry-run]   # crea le pagine (una per obbligo)
+wp at bandi tree <pagina> [--position=prima|dopo] [--off]                # albero delle pagine figlie su una pagina esistente
 wp at bandi status                                  # chiavi, termini, pagine
 ```
-Le pagine nascono in **bozza**; i testi vengono solo dalla config. Le diciture "non ricorre" NON sono precompilate: vanno inserite (campo "Testo se non ci sono bandi") solo dopo conferma dell'ASL.
+Su questo sito le pagine usano il template `elementor_header_footer`: creare con `--template=elementor_header_footer`. Le pagine nascono in **bozza**; i testi vengono solo dalla config. Le diciture "non ricorre" NON sono precompilate: vanno inserite (campo "Testo se non ci sono bandi") solo dopo conferma dell'ASL.
 
 ## Come annullare
 - Disattivare il plugin: nessun dato si perde, il sito torna come prima.
