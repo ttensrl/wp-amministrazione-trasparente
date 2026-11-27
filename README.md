@@ -19,7 +19,8 @@ Requisiti: WordPress 6.0+, PHP 7.4+. Il tipo di contenuto `bandi` deve già esis
    // oppure: echo at_bandi_render( array( ... ) );
    ```
    Argomenti: `sezioni`, `children`, `anno_default` (`tutti|corrente|YYYY`), `filtro_anno`, `per_page`, `colonne` (`cig,data,bdncp`), `vuoto`, `instance`, `caption`, `order`.
-3. **Template**: copiare `templates/bandi-elenco.php` in `<tema>/amministrazione-trasparente/`.
+3. **Template** (sovrascrivibili in `<tema>/amministrazione-trasparente/`): `bandi-elenco.php` (filtro, tabella/card mobile, paginazione), `pagina-sezione.php` (breadcrumb, menu laterale, intestazione, nota), `indice.php` (pagina indice a card). Testi fissi in `config/testi.php`; colori con le variabili CSS `--at-*`.
+4. **Pagine di sezione** (create con `wp at bandi pages`): il plugin stesso disegna titolo, riferimento normativo, aggiornamento e menu laterale dalla config. Sulla pagina radice, `wp at bandi tree <id> --position=prima` mostra l'indice a card prima del contenuto esistente.
 
 ## WP-CLI (idempotente, solo additivo)
 ```

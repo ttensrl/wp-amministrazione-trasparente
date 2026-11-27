@@ -106,7 +106,7 @@ class Cli {
 					'post_status'  => $status,
 					'post_title'   => $s['titolo'],
 					'post_parent'  => $parent_id,
-					'post_content' => $this->intro( $s ),
+					'post_content' => '',
 					'meta_input'   => array(
 						PageBinding::META_KEY     => $key,
 						PageBinding::META_ATTIVO  => $is_group ? 0 : 1,
@@ -208,28 +208,5 @@ class Cli {
 			)
 		);
 		return $q ? (int) $q[0] : 0;
-	}
-
-	/**
-	 * Testo introduttivo della pagina, solo da dati di configurazione.
-	 *
-	 * @param array $s Sezione.
-	 * @return string
-	 */
-	private function intro( array $s ) {
-		$out = '';
-		if ( ! empty( $s['contenuto'] ) ) {
-			$out .= '<p><strong>Cosa si pubblica:</strong> ' . esc_html( $s['contenuto'] ) . '</p>';
-		}
-		if ( ! empty( $s['rif'] ) ) {
-			$out .= '<p><strong>Riferimento normativo:</strong> ' . esc_html( $s['rif'] ) . '</p>';
-		}
-		if ( ! empty( $s['agg'] ) ) {
-			$out .= '<p><strong>Aggiornamento:</strong> ' . esc_html( $s['agg'] ) . '</p>';
-		}
-		if ( ! empty( $s['nota'] ) ) {
-			$out .= '<p>' . esc_html( $s['nota'] ) . '</p>';
-		}
-		return $out;
 	}
 }

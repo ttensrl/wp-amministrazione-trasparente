@@ -225,10 +225,15 @@ class PageBinding {
 			return $content;
 		}
 
+		$key = (string) get_post_meta( $id, self::META_KEY, true );
+		if ( '' !== $key && Sections::get( $key ) ) {
+			return Layout::section_page( $id, $key, $content );
+		}
+
 		$tree     = '';
 		$tree_pos = 'prima' === get_post_meta( $id, self::META_ALBERO_POS, true ) ? 'prima' : 'dopo';
 		if ( get_post_meta( $id, self::META_GRUPPO, true ) ) {
-			$tree = self::tree( $id );
+			$tree = Layout::landing();
 		}
 
 		$html = '';

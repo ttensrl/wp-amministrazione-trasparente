@@ -20,6 +20,8 @@ return array(
 	'generali'                     => array(
 		'parent' => null,
 		'titolo' => 'Atti e documenti di carattere generale riferiti a tutte le procedure',
+		'breve'  => 'Atti e documenti di carattere generale',
+		'sotto'  => 'Riferiti a tutte le procedure.',
 	),
 	'automatizzazione'             => array(
 		'parent'    => 'generali',
@@ -67,6 +69,8 @@ return array(
 	'procedure'                    => array(
 		'parent' => null,
 		'titolo' => 'Per ogni singola procedura di affidamento',
+		'breve'  => 'Per ogni singola procedura',
+		'sotto'  => 'Atti e documenti pubblicati per fase della procedura.',
 		'nota'   => 'Per ogni singola procedura di affidamento va inserito il collegamento alla Banca dati nazionale dei contratti pubblici (BDNCP) per il relativo CIG, con accesso immediato e diretto ai dati dello specifico contratto (delibera ANAC 264/2023, art. 3 c. 3). Un collegamento alla home della piattaforma non è conforme.',
 		'bdncp'  => true,
 	),
@@ -89,6 +93,7 @@ return array(
 		'rif'       => 'artt. 82 e 85 c. 4',
 		'agg'       => 'Tempestivo',
 		'bdncp'     => true,
+		'nota'      => 'Per ogni procedura è indicato il collegamento diretto ai dati sulla Banca dati nazionale dei contratti pubblici (BDNCP).',
 	),
 	'commissioni-giudicatrici'     => array(
 		'parent'    => 'pubblicazione',

@@ -31,6 +31,7 @@ class Renderer {
 			'instance'     => 'main',
 			'caption'      => '',
 			'order'        => 'DESC',
+			'show_updated' => true,
 		);
 	}
 
@@ -93,21 +94,25 @@ class Renderer {
 		$cols = array_map( 'sanitize_key', (array) $a['colonne'] );
 
 		$vars = array(
-			'instance'    => $instance,
-			'caption'     => (string) $a['caption'],
-			'query'       => $query,
-			'cols'        => $cols,
-			'show_filter' => (bool) $a['filtro_anno'] && ! empty( $years ),
-			'years'       => $years,
-			'anno'        => $anno,
-			'p_anno'      => $p_anno,
-			'p_pag'       => $p_pag,
-			'paged'       => $paged,
-			'base_url'    => $base_url,
-			'keep'        => $keep,
-			'empty_text'  => '' !== trim( (string) $a['vuoto'] ) ? (string) $a['vuoto'] : __( 'Nessun atto pubblicato in questa sezione.', 'amministrazione-trasparente' ),
-			'updated'     => $no_terms ? '' : Query::last_update( $term_ids, $children ),
-			'pagination'  => '',
+			'instance'     => $instance,
+			'caption'      => (string) $a['caption'],
+			'query'        => $query,
+			'cols'         => $cols,
+			'show_filter'  => (bool) $a['filtro_anno'] && ! empty( $years ),
+			'years'        => $years,
+			'anno'         => $anno,
+			'p_anno'       => $p_anno,
+			'p_pag'        => $p_pag,
+			'paged'        => $paged,
+			'base_url'     => $base_url,
+			'keep'         => $keep,
+			'empty_text'   => '' !== trim( (string) $a['vuoto'] ) ? (string) $a['vuoto'] : __( 'Nessun atto pubblicato in questa sezione.', 'amministrazione-trasparente' ),
+			'updated'      => $no_terms ? '' : Query::last_update( $term_ids, $children ),
+			'pagination'   => '',
+			'found'        => $query ? (int) $query->found_posts : 0,
+			'custom_empty' => '' !== trim( (string) $a['vuoto'] ),
+			'show_updated' => (bool) $a['show_updated'],
+			'reset_url'    => esc_url_raw( add_query_arg( $keep, $base_url ) ),
 		);
 
 		if ( $query && $query->max_num_pages > 1 ) {
