@@ -158,3 +158,13 @@ a.at-nav__link:hover { background: var(--at-sfondo); }
 @media (max-width: 720px) {
 	.at-breadcrumb { display: none; }
 }
+
+/* Amministrazione trasparente: card a tutta larghezza, titolo a sinistra e sotto-sezioni in colonne a destra. */
+.at-ts .at-cards { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.at-ts .at-card { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 8px 20px; align-items: start; }
+.at-ts .at-card__titolo { margin: 0; }
+.at-ts .at-card__links { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0 20px; }
+.at-ts .at-card__links li { padding: 6px 0; font-weight: 500; }
+@media (max-width: 720px) {
+	.at-ts .at-card { grid-template-columns: minmax(0, 1fr); }
+}
