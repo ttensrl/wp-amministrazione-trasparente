@@ -2,8 +2,9 @@
 /**
  * Modulo Bandi di gara e contratti.
  *
- * Il CPT `bandi` e' oggi registrato da CPT UI: qui NON viene ri-registrato.
- * Il modulo aggiunge solo tassonomia e meta, senza toccare slug, rewrite o supports.
+ * Nel sito ASL attuale il CPT `bandi` e' registrato da CPT UI e non viene mai ri-registrato:
+ * il plugin lo registra solo se non esiste (vedi register_post_type()).
+ * Il modulo aggiunge tassonomia e meta, senza toccare slug, rewrite o supports di un CPT esistente.
  *
  * @package Amministrazione_Trasparente
  */
@@ -60,6 +61,7 @@ class Module {
 	 * @return void
 	 */
 	public function register() {
+		add_action( 'init', array( $this, 'register_post_type' ), 15 );
 		add_action( 'init', array( $this, 'register_taxonomy' ), 20 );
 		add_action( 'init', array( $this, 'register_meta' ), 20 );
 		add_action( 'admin_notices', array( $this, 'maybe_notice_missing_cpt' ) );
@@ -74,6 +76,45 @@ class Module {
 
 		( new BandoMetabox() )->register();
 		( new PageBinding() )->register();
+	}
+
+	/**
+	 * Registra il CPT dei bandi solo se nessun altro lo ha gia' registrato.
+	 *
+	 * Nel sito ASL attuale il CPT `bandi` e' di CPT UI (registrato a init 10): qui non viene toccato.
+	 * Nei siti che non hanno il CPT (nuovo tema) lo registra il plugin. Disattivabile con
+	 * il filtro `at_bandi_registra_cpt`.
+	 *
+	 * @return void
+	 */
+	public function register_post_type() {
+		$type = self::post_type();
+		if ( post_type_exists( $type ) || ! apply_filters( 'at_bandi_registra_cpt', true ) ) {
+			return;
+		}
+		register_post_type(
+			$type,
+			array(
+				'labels'       => array(
+					'name'               => __( 'Bandi', 'amministrazione-trasparente' ),
+					'singular_name'      => __( 'Bando', 'amministrazione-trasparente' ),
+					'add_new'            => __( 'Aggiungi bando', 'amministrazione-trasparente' ),
+					'add_new_item'       => __( 'Aggiungi un bando', 'amministrazione-trasparente' ),
+					'edit_item'          => __( 'Modifica il bando', 'amministrazione-trasparente' ),
+					'view_item'          => __( 'Visualizza il bando', 'amministrazione-trasparente' ),
+					'search_items'       => __( 'Cerca bandi', 'amministrazione-trasparente' ),
+					'not_found'          => __( 'Nessun bando trovato', 'amministrazione-trasparente' ),
+					'not_found_in_trash' => __( 'Nessun bando nel cestino', 'amministrazione-trasparente' ),
+					'all_items'          => __( 'Tutti i bandi', 'amministrazione-trasparente' ),
+				),
+				'public'       => true,
+				'has_archive'  => 'bandi',
+				'rewrite'      => array( 'slug' => 'bandi' ),
+				'menu_icon'    => 'dashicons-media-text',
+				'show_in_rest' => true,
+				'supports'     => array( 'title', 'editor', 'excerpt', 'thumbnail', 'revisions' ),
+			)
+		);
 	}
 
 	/**

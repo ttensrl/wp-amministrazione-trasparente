@@ -35,3 +35,36 @@ add_action(
 		echo at_bandi_render( (array) $args ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 	}
 );
+
+if ( ! function_exists( 'at_bandi_ultimi' ) ) {
+	/**
+	 * Ultimi bandi pubblicati (per blocchi in home): WP_Query ordinata per data di pubblicazione.
+	 *
+	 * @param int $n Quanti.
+	 * @return WP_Query
+	 */
+	function at_bandi_ultimi( $n = 5 ) {
+		return new WP_Query(
+			array(
+				'post_type'           => Amministrazione_Trasparente\Modules\Bandi\Module::post_type(),
+				'post_status'         => 'publish',
+				'posts_per_page'      => max( 1, (int) $n ),
+				'orderby'             => 'date',
+				'order'               => 'DESC',
+				'no_found_rows'       => true,
+				'ignore_sticky_posts' => true,
+			)
+		);
+	}
+}
+
+if ( ! function_exists( 'at_bandi_url' ) ) {
+	/**
+	 * URL dell'archivio dei bandi (vuoto se il tipo non ha archivio).
+	 *
+	 * @return string
+	 */
+	function at_bandi_url() {
+		return (string) get_post_type_archive_link( Amministrazione_Trasparente\Modules\Bandi\Module::post_type() );
+	}
+}
