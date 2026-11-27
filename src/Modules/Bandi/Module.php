@@ -84,10 +84,10 @@ class Module {
 	 */
 	public function register_meta() {
 		$common = array(
-			'type'           => 'string',
-			'single'         => true,
-			'show_in_rest'   => true,
-			'auth_callback'  => static function () {
+			'type'          => 'string',
+			'single'        => true,
+			'show_in_rest'  => true,
+			'auth_callback' => static function () {
 				return current_user_can( 'edit_posts' );
 			},
 		);

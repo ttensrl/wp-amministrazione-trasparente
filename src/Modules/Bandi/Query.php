@@ -99,7 +99,7 @@ class Query {
 	 * @return string Data MySQL (GMT) o ''.
 	 */
 	public static function last_update( array $term_ids, $children = true ) {
-		$args                   = self::args(
+		$args                  = self::args(
 			array(
 				'term_ids' => $term_ids,
 				'children' => $children,
@@ -108,9 +108,9 @@ class Query {
 				'order'    => 'DESC',
 			)
 		);
-		$args['orderby']        = 'modified';
-		$args['no_found_rows']  = true;
-		$q                      = new \WP_Query( $args );
+		$args['orderby']       = 'modified';
+		$args['no_found_rows'] = true;
+		$q                     = new \WP_Query( $args );
 		return $q->have_posts() ? (string) $q->posts[0]->post_modified_gmt : '';
 	}
 

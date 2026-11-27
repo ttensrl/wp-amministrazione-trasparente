@@ -60,7 +60,7 @@ class Renderer {
 		$anno = 0;
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
 		if ( isset( $_GET[ $p_anno ] ) ) {
-			$req  = sanitize_text_field( wp_unslash( $_GET[ $p_anno ] ) );
+			$req  = sanitize_text_field( wp_unslash( $_GET[ $p_anno ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 			$anno = ( preg_match( '/^\d{4}$/', $req ) && in_array( (int) $req, $years, true ) ) ? (int) $req : 0;
 		} elseif ( 'corrente' === $a['anno_default'] ) {
 			$cur  = (int) wp_date( 'Y' );
@@ -93,21 +93,21 @@ class Renderer {
 		$cols = array_map( 'sanitize_key', (array) $a['colonne'] );
 
 		$vars = array(
-			'instance'     => $instance,
-			'caption'      => (string) $a['caption'],
-			'query'        => $query,
-			'cols'         => $cols,
-			'show_filter'  => (bool) $a['filtro_anno'] && ! empty( $years ),
-			'years'        => $years,
-			'anno'         => $anno,
-			'p_anno'       => $p_anno,
-			'p_pag'        => $p_pag,
-			'paged'        => $paged,
-			'base_url'     => $base_url,
-			'keep'         => $keep,
-			'empty_text'   => '' !== trim( (string) $a['vuoto'] ) ? (string) $a['vuoto'] : __( 'Nessun atto pubblicato in questa sezione.', 'amministrazione-trasparente' ),
-			'updated'      => $no_terms ? '' : Query::last_update( $term_ids, $children ),
-			'pagination'   => '',
+			'instance'    => $instance,
+			'caption'     => (string) $a['caption'],
+			'query'       => $query,
+			'cols'        => $cols,
+			'show_filter' => (bool) $a['filtro_anno'] && ! empty( $years ),
+			'years'       => $years,
+			'anno'        => $anno,
+			'p_anno'      => $p_anno,
+			'p_pag'       => $p_pag,
+			'paged'       => $paged,
+			'base_url'    => $base_url,
+			'keep'        => $keep,
+			'empty_text'  => '' !== trim( (string) $a['vuoto'] ) ? (string) $a['vuoto'] : __( 'Nessun atto pubblicato in questa sezione.', 'amministrazione-trasparente' ),
+			'updated'     => $no_terms ? '' : Query::last_update( $term_ids, $children ),
+			'pagination'  => '',
 		);
 
 		if ( $query && $query->max_num_pages > 1 ) {

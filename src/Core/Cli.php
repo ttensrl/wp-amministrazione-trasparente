@@ -123,6 +123,45 @@ class Cli {
 	}
 
 	/**
+	 * Mostra (o nasconde) l'albero delle pagine figlie su una pagina esistente.
+	 *
+	 * Modifica solo i meta del plugin della pagina indicata, mai il suo contenuto.
+	 *
+	 * ## OPTIONS
+	 *
+	 * <pagina>
+	 * : ID o percorso della pagina.
+	 *
+	 * [--position=<prima|dopo>]
+	 * : Posizione rispetto al contenuto. Default: dopo.
+	 *
+	 * [--off]
+	 * : Disattiva l'albero.
+	 *
+	 * @subcommand tree
+	 *
+	 * @param array $args       Argomenti posizionali.
+	 * @param array $assoc_args Opzioni.
+	 * @return void
+	 */
+	public function tree( $args, $assoc_args ) {
+		$page = is_numeric( $args[0] ) ? get_post( (int) $args[0] ) : get_page_by_path( $args[0] );
+		if ( ! $page || 'page' !== $page->post_type ) {
+			\WP_CLI::error( 'Pagina non trovata.' );
+		}
+		if ( ! empty( $assoc_args['off'] ) ) {
+			delete_post_meta( $page->ID, PageBinding::META_GRUPPO );
+			delete_post_meta( $page->ID, PageBinding::META_ALBERO_POS );
+			\WP_CLI::success( sprintf( 'Albero disattivato su #%d.', $page->ID ) );
+			return;
+		}
+		$pos = ( isset( $assoc_args['position'] ) && 'prima' === $assoc_args['position'] ) ? 'prima' : 'dopo';
+		update_post_meta( $page->ID, PageBinding::META_GRUPPO, 1 );
+		update_post_meta( $page->ID, PageBinding::META_ALBERO_POS, $pos );
+		\WP_CLI::success( sprintf( 'Albero attivo su #%d (%s il contenuto).', $page->ID, $pos ) );
+	}
+
+	/**
 	 * Mostra lo stato di termini e pagine.
 	 *
 	 * @subcommand status
@@ -131,7 +170,7 @@ class Cli {
 	 * @param array $assoc_args Opzioni.
 	 * @return void
 	 */
-	public function status( $args, $assoc_args ) {
+	public function status( $args, $assoc_args ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter
 		$rows = array();
 		foreach ( Sections::all() as $key => $s ) {
 			$tid    = Sections::term_id( $key );

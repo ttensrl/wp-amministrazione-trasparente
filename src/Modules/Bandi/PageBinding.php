@@ -20,11 +20,12 @@ class PageBinding {
 	const NONCE_ACTION = 'at_page_bandi_save';
 	const NONCE_FIELD  = 'at_page_bandi_nonce';
 
-	const META_ATTIVO   = '_at_bandi_attivo';
-	const META_SEZIONI  = '_at_bandi_sezioni';
-	const META_CONFIG   = '_at_bandi_config';
-	const META_KEY      = '_at_section_key';
-	const META_GRUPPO   = '_at_gruppo';
+	const META_ATTIVO     = '_at_bandi_attivo';
+	const META_SEZIONI    = '_at_bandi_sezioni';
+	const META_CONFIG     = '_at_bandi_config';
+	const META_KEY        = '_at_section_key';
+	const META_GRUPPO     = '_at_gruppo';
+	const META_ALBERO_POS = '_at_albero_pos';
 
 	/**
 	 * Aggancia gli hook.
@@ -33,7 +34,7 @@ class PageBinding {
 	 */
 	public function register() {
 		add_action( 'add_meta_boxes_page', array( $this, 'add' ) );
-		add_action( 'save_post_page', array( $this, 'save' ), 10, 2 );
+		add_action( 'save_post_page', array( $this, 'save' ) );
 		add_filter( 'the_content', array( $this, 'append' ), 20 );
 	}
 
@@ -83,6 +84,12 @@ class PageBinding {
 		);
 		?>
 		<p><label><input type="checkbox" name="at_attivo" value="1" <?php checked( $attivo ); ?>> <strong><?php esc_html_e( 'Mostra l\'elenco dei bandi in questa pagina', 'amministrazione-trasparente' ); ?></strong></label></p>
+
+		<p><label><input type="checkbox" name="at_gruppo" value="1" <?php checked( (bool) get_post_meta( $post->ID, self::META_GRUPPO, true ) ); ?>> <?php esc_html_e( 'Mostra l\'albero delle pagine figlie', 'amministrazione-trasparente' ); ?></label>
+			<select name="at_albero_pos">
+				<option value="dopo" <?php selected( 'prima' !== get_post_meta( $post->ID, self::META_ALBERO_POS, true ), true ); ?>><?php esc_html_e( 'dopo il contenuto', 'amministrazione-trasparente' ); ?></option>
+				<option value="prima" <?php selected( get_post_meta( $post->ID, self::META_ALBERO_POS, true ), 'prima' ); ?>><?php esc_html_e( 'prima del contenuto', 'amministrazione-trasparente' ); ?></option>
+			</select></p>
 
 		<p><strong><?php esc_html_e( 'Sezioni (nessuna = tutti i bandi)', 'amministrazione-trasparente' ); ?></strong></p>
 		<div style="max-height:220px;overflow:auto;border:1px solid #ddd;padding:6px 10px">
@@ -138,11 +145,10 @@ class PageBinding {
 	/**
 	 * Salva le impostazioni.
 	 *
-	 * @param int      $post_id ID.
-	 * @param \WP_Post $post    Pagina.
+	 * @param int $post_id ID.
 	 * @return void
 	 */
-	public function save( $post_id, $post ) {
+	public function save( $post_id ) {
 		if ( ! isset( $_POST[ self::NONCE_FIELD ] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST[ self::NONCE_FIELD ] ) ), self::NONCE_ACTION ) ) {
 			return;
 		}
@@ -151,6 +157,8 @@ class PageBinding {
 		}
 
 		update_post_meta( $post_id, self::META_ATTIVO, empty( $_POST['at_attivo'] ) ? 0 : 1 );
+		update_post_meta( $post_id, self::META_GRUPPO, empty( $_POST['at_gruppo'] ) ? 0 : 1 );
+		update_post_meta( $post_id, self::META_ALBERO_POS, ( isset( $_POST['at_albero_pos'] ) && 'prima' === sanitize_key( wp_unslash( $_POST['at_albero_pos'] ) ) ) ? 'prima' : 'dopo' );
 
 		$valid = array_keys( Sections::all() );
 		$sel   = isset( $_POST['at_sezioni'] ) ? array_map( 'sanitize_key', (array) wp_unslash( $_POST['at_sezioni'] ) ) : array();
@@ -213,32 +221,75 @@ class PageBinding {
 			return $content;
 		}
 		$id = (int) get_the_ID();
-		if ( $id !== (int) get_queried_object_id() ) {
+		if ( (int) get_queried_object_id() !== $id ) {
 			return $content;
 		}
 
-		$extra = '';
-
+		$tree     = '';
+		$tree_pos = 'prima' === get_post_meta( $id, self::META_ALBERO_POS, true ) ? 'prima' : 'dopo';
 		if ( get_post_meta( $id, self::META_GRUPPO, true ) ) {
-			$list = wp_list_pages(
-				array(
-					'child_of' => $id,
-					'depth'    => 1,
-					'title_li' => '',
-					'echo'     => 0,
-				)
-			);
-			if ( $list ) {
-				$extra .= '<ul class="at-gruppo__figli">' . $list . '</ul>';
-			}
+			$tree = self::tree( $id );
 		}
 
+		$html = '';
+		$pos  = 'dopo';
 		if ( get_post_meta( $id, self::META_ATTIVO, true ) ) {
 			$html = Renderer::render( self::render_args( $id ) );
 			$cfg  = wp_parse_args( (array) get_post_meta( $id, self::META_CONFIG, true ), self::default_config() );
-			return 'prima' === $cfg['posizione'] ? $html . $content . $extra : $content . $extra . $html;
+			$pos  = 'prima' === $cfg['posizione'] ? 'prima' : 'dopo';
 		}
 
-		return $content . $extra;
+		$before = ( 'prima' === $tree_pos ? $tree : '' ) . ( 'prima' === $pos ? $html : '' );
+		$after  = ( 'dopo' === $tree_pos ? $tree : '' ) . ( 'dopo' === $pos ? $html : '' );
+
+		return $before . $content . $after;
+	}
+
+	/**
+	 * Albero delle pagine figlie pubblicate.
+	 *
+	 * Le pagine del plugin seguono l'ordine della configurazione; tutte le altre
+	 * (es. la "Gestione bandi" pre-esistente) vengono dopo, per titolo. Nessuna pagina viene modificata.
+	 *
+	 * @param int $parent_id Pagina padre.
+	 * @param int $depth     Profondita' massima.
+	 * @return string
+	 */
+	public static function tree( $parent_id, $depth = 3 ) {
+		if ( $depth < 1 ) {
+			return '';
+		}
+		$kids = get_posts(
+			array(
+				'post_type'      => 'page',
+				'post_status'    => 'publish',
+				'post_parent'    => (int) $parent_id,
+				'posts_per_page' => -1,
+				'orderby'        => 'title',
+				'order'          => 'ASC',
+				'no_found_rows'  => true,
+			)
+		);
+		if ( ! $kids ) {
+			return '';
+		}
+
+		$order = array_flip( array_keys( Sections::all() ) );
+		usort(
+			$kids,
+			static function ( $a, $b ) use ( $order ) {
+				$ka = (string) get_post_meta( $a->ID, self::META_KEY, true );
+				$kb = (string) get_post_meta( $b->ID, self::META_KEY, true );
+				$oa = isset( $order[ $ka ] ) ? $order[ $ka ] : PHP_INT_MAX;
+				$ob = isset( $order[ $kb ] ) ? $order[ $kb ] : PHP_INT_MAX;
+				return $oa === $ob ? strcasecmp( $a->post_title, $b->post_title ) : $oa <=> $ob;
+			}
+		);
+
+		$out = '<ul class="at-albero">';
+		foreach ( $kids as $kid ) {
+			$out .= '<li><a href="' . esc_url( get_permalink( $kid ) ) . '">' . esc_html( get_the_title( $kid ) ) . '</a>' . self::tree( $kid->ID, $depth - 1 ) . '</li>';
+		}
+		return $out . '</ul>';
 	}
 }

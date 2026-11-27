@@ -24,7 +24,7 @@ class BandoMetabox {
 	 */
 	public function register() {
 		add_action( 'add_meta_boxes_' . Module::POST_TYPE, array( $this, 'add' ) );
-		add_action( 'save_post_' . Module::POST_TYPE, array( $this, 'save' ), 10, 2 );
+		add_action( 'save_post_' . Module::POST_TYPE, array( $this, 'save' ) );
 	}
 
 	/**
@@ -64,11 +64,10 @@ class BandoMetabox {
 	/**
 	 * Salva i campi, solo se il form li ha inviati.
 	 *
-	 * @param int      $post_id ID.
-	 * @param \WP_Post $post    Post.
+	 * @param int $post_id ID.
 	 * @return void
 	 */
-	public function save( $post_id, $post ) {
+	public function save( $post_id ) {
 		if ( ! isset( $_POST[ self::NONCE_FIELD ] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST[ self::NONCE_FIELD ] ) ), self::NONCE_ACTION ) ) {
 			return;
 		}

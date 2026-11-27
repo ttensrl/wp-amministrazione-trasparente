@@ -17,46 +17,46 @@
 defined( 'ABSPATH' ) || exit;
 
 return array(
-	'generali'                    => array(
+	'generali'                     => array(
 		'parent' => null,
 		'titolo' => 'Atti e documenti di carattere generale riferiti a tutte le procedure',
 	),
-	'automatizzazione'            => array(
+	'automatizzazione'             => array(
 		'parent'    => 'generali',
 		'titolo'    => 'Automatizzazione delle procedure',
 		'contenuto' => 'Elenco delle soluzioni tecnologiche adottate per automatizzare le attività.',
 		'rif'       => 'art. 30 d.lgs. 36/2023',
 		'agg'       => 'Una tantum e tempestivo',
 	),
-	'opere-incompiute'            => array(
+	'opere-incompiute'             => array(
 		'parent'    => 'generali',
 		'titolo'    => 'Acquisizione interesse realizzazione opere incompiute',
 		'contenuto' => 'Avviso per manifestazioni di interesse sul completamento di opere incompiute.',
 		'rif'       => 'All. I.5 art. 4 c. 3',
 		'agg'       => 'Tempestivo',
 	),
-	'mancata-programmazione'      => array(
+	'mancata-programmazione'       => array(
 		'parent'    => 'generali',
 		'titolo'    => 'Mancata redazione programmazione',
 		'contenuto' => 'Comunicazione di mancata redazione del programma triennale dei lavori e degli acquisti.',
 		'rif'       => 'All. I.5 art. 5 c. 8, art. 7 c. 4',
 		'agg'       => 'Tempestivo',
 	),
-	'sistema-qualificazione'      => array(
+	'sistema-qualificazione'       => array(
 		'parent'    => 'generali',
 		'titolo'    => 'Documenti sul sistema di qualificazione',
 		'contenuto' => 'Atti sul funzionamento del sistema di qualificazione.',
 		'rif'       => 'art. 168',
 		'agg'       => 'Tempestivo',
 	),
-	'gravi-illeciti'              => array(
+	'gravi-illeciti'               => array(
 		'parent'    => 'generali',
 		'titolo'    => 'Gravi illeciti professionali',
 		'contenuto' => 'Elenco delle condotte (imprese pubbliche e titolari di diritti speciali).',
 		'rif'       => 'art. 169',
 		'agg'       => 'Tempestivo',
 	),
-	'progetti-investimento'       => array(
+	'progetti-investimento'        => array(
 		'parent'    => 'generali',
 		'titolo'    => 'Progetti di investimento pubblico',
 		'contenuto' => 'Elenco annuale dei progetti finanziati, con CUP, importo, fonti di finanziamento, data di avvio e stato di attuazione.',
@@ -64,25 +64,25 @@ return array(
 		'agg'       => 'Annuale',
 	),
 
-	'procedure'                   => array(
+	'procedure'                    => array(
 		'parent' => null,
 		'titolo' => 'Per ogni singola procedura di affidamento',
 		'nota'   => 'Per ogni singola procedura di affidamento va inserito il collegamento alla Banca dati nazionale dei contratti pubblici (BDNCP) per il relativo CIG, con accesso immediato e diretto ai dati dello specifico contratto (delibera ANAC 264/2023, art. 3 c. 3). Un collegamento alla home della piattaforma non è conforme.',
 		'bdncp'  => true,
 	),
 
-	'pubblicazione'               => array(
+	'pubblicazione'                => array(
 		'parent' => 'procedure',
 		'titolo' => 'Pubblicazione',
 	),
-	'dibattito-pubblico'          => array(
+	'dibattito-pubblico'           => array(
 		'parent'    => 'pubblicazione',
 		'titolo'    => 'Dibattito pubblico',
 		'contenuto' => 'Relazione sul progetto, relazione conclusiva, documento conclusivo.',
 		'rif'       => 'art. 40 c. 3 e 5, All. I.6',
 		'agg'       => 'Tempestivo',
 	),
-	'documenti-di-gara'           => array(
+	'documenti-di-gara'            => array(
 		'parent'    => 'pubblicazione',
 		'titolo'    => 'Documenti di gara',
 		'contenuto' => 'Delibera a contrarre, bando, avviso o lettera di invito, disciplinare, capitolato, condizioni contrattuali.',
@@ -90,7 +90,7 @@ return array(
 		'agg'       => 'Tempestivo',
 		'bdncp'     => true,
 	),
-	'commissioni-giudicatrici'    => array(
+	'commissioni-giudicatrici'     => array(
 		'parent'    => 'pubblicazione',
 		'titolo'    => 'Commissioni giudicatrici',
 		'contenuto' => 'Composizione e curricula dei componenti.',
@@ -98,7 +98,7 @@ return array(
 		'agg'       => 'Tempestivo',
 	),
 
-	'affidamento'                 => array(
+	'affidamento'                  => array(
 		'parent' => 'procedure',
 		'titolo' => 'Affidamento',
 	),
@@ -110,7 +110,7 @@ return array(
 		'agg'       => 'Dopo l\'avviso sugli esiti',
 		'nota'      => 'Si applica ai contratti PNRR/PNC e ai contratti riservati.',
 	),
-	'spl'                         => array(
+	'spl'                          => array(
 		'parent'    => 'affidamento',
 		'titolo'    => 'Affidamenti Servizi pubblici locali (SPL)',
 		'contenuto' => 'Deliberazioni e relazioni sui servizi pubblici locali.',
@@ -118,18 +118,18 @@ return array(
 		'agg'       => 'Tempestivo',
 	),
 
-	'esecutiva'                   => array(
+	'esecutiva'                    => array(
 		'parent' => 'procedure',
 		'titolo' => 'Esecutiva',
 	),
-	'cct'                         => array(
+	'cct'                          => array(
 		'parent'    => 'esecutiva',
 		'titolo'    => 'Collegio Consultivo Tecnico (CCT)',
 		'contenuto' => 'Nominativi e curricula dei componenti.',
 		'rif'       => 'art. 215 e ss., All. V.2',
 		'agg'       => 'Tempestivo',
 	),
-	'pari-opportunita-esecutiva'  => array(
+	'pari-opportunita-esecutiva'   => array(
 		'parent'    => 'esecutiva',
 		'titolo'    => 'Pari opportunità e inclusione lavorativa',
 		'contenuto' => 'Relazione di genere e certificazione L. 68/99, entro sei mesi dalla conclusione del contratto.',
@@ -137,11 +137,11 @@ return array(
 		'agg'       => 'Tempestivo',
 	),
 
-	'sponsorizzazioni'            => array(
+	'sponsorizzazioni'             => array(
 		'parent' => 'procedure',
 		'titolo' => 'Sponsorizzazioni',
 	),
-	'contratti-sponsorizzazione'  => array(
+	'contratti-sponsorizzazione'   => array(
 		'parent'    => 'sponsorizzazioni',
 		'titolo'    => 'Contratti di sponsorizzazione',
 		'contenuto' => 'Avviso di ricerca sponsor per importi superiori a 40.000 euro.',
@@ -149,11 +149,11 @@ return array(
 		'agg'       => 'Tempestivo',
 	),
 
-	'somma-urgenza-gruppo'        => array(
+	'somma-urgenza-gruppo'         => array(
 		'parent' => 'procedure',
 		'titolo' => 'Procedure di somma urgenza e di protezione civile',
 	),
-	'somma-urgenza'               => array(
+	'somma-urgenza'                => array(
 		'parent'    => 'somma-urgenza-gruppo',
 		'titolo'    => 'Procedure di somma urgenza',
 		'contenuto' => 'Verbale, perizia, elenco prezzi, verbale di consegna, contratto.',
@@ -161,7 +161,7 @@ return array(
 		'agg'       => 'Tempestivo',
 	),
 
-	'finanza-di-progetto'         => array(
+	'finanza-di-progetto'          => array(
 		'parent'    => 'procedure',
 		'titolo'    => 'Finanza di progetto',
 		'contenuto' => 'Provvedimento conclusivo della valutazione della proposta del promotore.',

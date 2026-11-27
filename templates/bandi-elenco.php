@@ -90,9 +90,11 @@ $at_has     = $query && $query->have_posts();
 	<?php endif; ?>
 
 	<?php if ( $updated ) : ?>
-		<p class="at-bandi__aggiornamento"><?php
+		<p class="at-bandi__aggiornamento">
+		<?php
 			/* translators: %s: data di ultimo aggiornamento. */
 			printf( esc_html__( 'Ultimo aggiornamento della sezione: %s', 'amministrazione-trasparente' ), esc_html( get_date_from_gmt( $updated, 'd/m/Y' ) ) );
-		?></p>
+		?>
+		</p>
 	<?php endif; ?>
 </section>
