@@ -1,0 +1,12 @@
+/* Stile minimo e neutro: il tema puo' sovrascrivere le classi .at-bandi__*. */
+.at-bandi { margin: 1.5em 0; }
+.at-bandi__filtro { display: flex; flex-wrap: wrap; gap: .5em; align-items: center; margin-bottom: 1em; }
+.at-bandi__scroll { overflow-x: auto; }
+.at-bandi__tabella { width: 100%; border-collapse: collapse; }
+.at-bandi__tabella th,
+.at-bandi__tabella td { padding: .5em .75em; text-align: left; vertical-align: top; border-bottom: 1px solid currentColor; border-bottom-color: rgba(0, 0, 0, .15); }
+.at-bandi__cig,
+.at-bandi__data { white-space: nowrap; }
+.at-bandi__paginazione ul { display: flex; flex-wrap: wrap; gap: .25em; list-style: none; margin: 1em 0 0; padding: 0; }
+.at-bandi__aggiornamento { font-size: .875em; opacity: .8; }
+.screen-reader-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

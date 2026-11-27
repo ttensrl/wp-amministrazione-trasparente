@@ -1,0 +1,39 @@
+# Amministrazione Trasparente
+
+Plugin WordPress per la sezione Amministrazione trasparente, **indipendente da Elementor e da qualsiasi page builder**.
+Primo modulo: **Bandi di gara e contratti** (griglia OIV, da "Atti e documenti di carattere generale" a "Finanza di progetto").
+
+Requisiti: WordPress 6.0+, PHP 7.4+. Il tipo di contenuto `bandi` deve già esistere (oggi lo registra CPT UI).
+
+## Cosa fa
+- Tassonomia gerarchica **Sezione trasparenza** (`sezione_trasparenza`) agganciata a `bandi`, senza URL pubblici. Albero in `config/sezioni-bandi.php`, unica fonte.
+- Meta opzionali sui bandi: `at_cig`, `at_cup`, `at_link_bdncp` (metabox "Dati bando").
+- **Elenco bandi** per pagina, con filtro per anno di pubblicazione (GET `?at_anno_<istanza>=2025`, senza JavaScript), paginazione, template sovrascrivibili.
+- **Non** ri-registra il CPT `bandi`, non cambia slug/rewrite/supports, non tocca i bandi esistenti, non assegna termini.
+
+## Uso
+1. **Da una pagina (metabox "Elenco bandi")**: spuntare "Mostra l'elenco", scegliere le sezioni (nessuna = tutti i bandi), anno predefinito, posizione, colonne. L'elenco viene aggiunto al contenuto, con qualsiasi tema o editor.
+2. **Da un tema (template tag)**:
+   ```php
+   do_action( 'at_bandi_elenco', array( 'sezioni' => array( 'documenti-di-gara' ), 'per_page' => 20 ) );
+   // oppure: echo at_bandi_render( array( ... ) );
+   ```
+   Argomenti: `sezioni`, `children`, `anno_default` (`tutti|corrente|YYYY`), `filtro_anno`, `per_page`, `colonne` (`cig,data,bdncp`), `vuoto`, `instance`, `caption`, `order`.
+3. **Template**: copiare `templates/bandi-elenco.php` in `<tema>/amministrazione-trasparente/`.
+
+## WP-CLI (idempotente, solo additivo)
+```
+wp at bandi seed [--dry-run]                        # crea i termini mancanti
+wp at bandi pages [--parent=<id|percorso>] [--status=draft] [--dry-run]   # crea le pagine (una per obbligo)
+wp at bandi status                                  # chiavi, termini, pagine
+```
+Le pagine nascono in **bozza**; i testi vengono solo dalla config. Le diciture "non ricorre" NON sono precompilate: vanno inserite (campo "Testo se non ci sono bandi") solo dopo conferma dell'ASL.
+
+## Come annullare
+- Disattivare il plugin: nessun dato si perde, il sito torna come prima.
+- Pagine create: hanno il meta `_at_section_key`; `wp post delete $(wp post list --post_type=page --meta_key=_at_section_key --format=ids) --force`.
+- Termini: `wp term list sezione_trasparenza` poi `wp term delete`.
+
+## Note
+- `at_bandi_cig_dal_titolo` (filtro, default `true`): se il bando non ha il meta CIG, il CIG mostrato è estratto dal titolo (solo lettura). Mettere `false` per disattivare.
+- Passaggio di consegne del CPT da CPT UI al plugin: fase successiva, da concordare.
